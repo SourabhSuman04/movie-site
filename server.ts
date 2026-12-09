@@ -1,5 +1,6 @@
 import { CommonEngine } from '@angular/ssr/node';
-import { render } from '@netlify/angular-runtime/common-engine.mjs';
+// import { render } from '@netlify/angular-runtime/common-engine.mjs';
+import { render } from '@netlify/angular-runtime/common-engine';
 
 const commonEngine = new CommonEngine();
 
