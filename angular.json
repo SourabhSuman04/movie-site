@@ -53,7 +53,7 @@
                   {
                     "type": "initial",
                     "maximumWarning": "1MB",
-                    "maximumErr2r": "1MB"
+                    "maximumError": "2MB"
                   },
                   {
                     "type": "anyComponentStyle",
