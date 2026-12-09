@@ -1,220 +1,472 @@
 <app-nav></app-nav>
 
+<div class="min-h-screen bg-[#07080d] text-white page-enter">
+  <!-- Loading Skeleton -->
+  <div *ngIf="loading" class="pt-20">
+    <div class="h-[65vh] w-full skeleton-shimmer"></div>
+    <div class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-10 space-y-6">
+      <div class="h-8 w-1/3 rounded skeleton-shimmer"></div>
+      <div class="h-4 w-2/3 rounded skeleton-shimmer"></div>
+    </div>
+  </div>
 
-<div class="bg-custom_bg border  text-white border-gray-300" *ngIf="movies"  >
-  <div class=" mx-auto py-8 px-4 bg-center" [style.backgroundImage]="'url('+backgroundImage+movies.backdrop_path+')'">
-    <div class="flex flex-col lg:flex-row">
-      <!-- Poster Section -->
-      <div class="relative w-full lg:w-1/3">
-        <div class="overflow-hidden rounded-lg shadow-lg">
-          <img
-            class="w-full"
-            [src]="'https://image.tmdb.org/t/p/w500/' + movies.poster_path" [alt]="movies.title" class="w-screen-sm h-screen-sm">
+  <!-- Error Fallback -->
+  <div *ngIf="!loading && error" class="pt-32 pb-20 text-center px-4">
+    <h1 class="font-display text-2xl font-bold text-white mb-2">Unable to load movie details</h1>
+    <p class="text-sm text-[#a7b0c2] mb-6">Please check your connection or explore other titles.</p>
+    <a routerLink="/" class="btn-cinema-primary px-6 py-2.5 text-sm">Back to Home</a>
+  </div>
+
+  <!-- Main Content -->
+  <ng-container *ngIf="!loading && movies">
+    <!-- Top Cinematic Backdrop Hero -->
+    <section class="relative pt-24 pb-12 sm:pt-28 sm:pb-16 overflow-hidden">
+      <div
+        *ngIf="movies.backdrop_path"
+        class="absolute inset-0 bg-cover bg-center scale-105 opacity-45"
+        [style.backgroundImage]="'url(https://image.tmdb.org/t/p/original' + movies.backdrop_path + ')'"
+      ></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-[#07080d] via-[#07080d]/85 to-[#07080d]/55"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-[#07080d] via-[#07080d]/80 to-transparent"></div>
+
+      <div class="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+        <div class="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start">
+          <!-- Left Poster -->
+          <div class="w-48 sm:w-64 lg:w-80 shrink-0 mx-auto lg:mx-0">
+            <div class="relative aspect-[2/3] overflow-hidden rounded-2xl border border-white/15 bg-[#121520] shadow-2xl">
+              <img
+                *ngIf="movies.poster_path"
+                [src]="'https://image.tmdb.org/t/p/w500' + movies.poster_path"
+                [alt]="movies.title"
+                class="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+
+          <!-- Right Details -->
+          <div class="flex-1 space-y-5 min-w-0">
+            <!-- Meta Badges -->
+            <div class="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm font-semibold">
+              <span
+                *ngIf="movies.vote_average"
+                class="inline-flex items-center gap-1.5 rounded-full bg-black/60 border border-[#f5c518]/35 px-3 py-1 text-[#f5c518]"
+              >
+                ★ {{ movies.vote_average | number:'1.1-1' }}
+                <span class="text-[#a7b0c2] font-normal">({{ movies.vote_count | number }} votes)</span>
+              </span>
+              <span *ngIf="movies.release_date" class="rounded-full bg-white/10 px-3 py-1 text-white/90">
+                {{ movies.release_date | date:'mediumDate' }}
+              </span>
+              <span class="rounded-full bg-white/10 px-3 py-1 text-white/90">
+                {{ formattedRuntime }}
+              </span>
+              <span *ngIf="movies.original_language" class="rounded-full bg-white/10 px-3 py-1 uppercase text-white/90">
+                {{ movies.original_language }}
+              </span>
+            </div>
+
+            <!-- Title & Tagline -->
+            <div>
+              <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+                {{ movies.title }}
+              </h1>
+              <p *ngIf="movies.tagline" class="mt-2 text-base sm:text-lg italic text-[#a7b0c2]">
+                “{{ movies.tagline }}”
+              </p>
+            </div>
+
+            <!-- Genre Pills -->
+            <div *ngIf="movies.genres?.length" class="flex flex-wrap gap-2">
+              <a
+                *ngFor="let genre of movies.genres"
+                [routerLink]="['/genres', genre.id]"
+                class="rounded-full bg-white/[0.08] border border-white/15 px-3.5 py-1 text-xs font-semibold text-[#e2e8f0] hover:bg-[#e50914] hover:border-[#e50914] hover:text-white transition"
+              >
+                {{ genre.name }}
+              </a>
+            </div>
+
+            <!-- Short / Full Description -->
+            <div class="max-w-3xl">
+              <p class="text-sm sm:text-base leading-relaxed text-[#cbd5e1]" [ngClass]="showFullOverview ? '' : 'line-clamp-3'">
+                {{ movies.overview || 'No synopsis available for this title.' }}
+              </p>
+              <button
+                *ngIf="movies.overview && movies.overview.length > 220"
+                type="button"
+                (click)="showFullOverview = !showFullOverview"
+                class="mt-1.5 text-xs font-semibold text-[#e50914] hover:underline"
+              >
+                {{ showFullOverview ? 'Show less' : 'Read full synopsis' }}
+              </button>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button
+                *ngIf="officialTrailer"
+                type="button"
+                (click)="scrollToSection('trailer-section')"
+                class="btn-cinema-primary px-6 py-3 text-sm sm:text-base"
+              >
+                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
+                </svg>
+                <span>Watch Trailer</span>
+              </button>
+
+              <button
+                type="button"
+                (click)="scrollToSection('streaming-section')"
+                class="btn-cinema-secondary px-5 py-3 text-sm sm:text-base"
+              >
+                <svg class="h-5 w-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+                <span>Find Where to Watch</span>
+              </button>
+
+              <button
+                type="button"
+                (click)="toggleWatchlist()"
+                class="btn-cinema-secondary px-5 py-3 text-sm sm:text-base"
+                [ngClass]="isSaved ? '!border-[#e50914] !bg-[#e50914]/20' : ''"
+              >
+                <svg *ngIf="!isSaved" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                <svg *ngIf="isSaved" class="h-5 w-5 text-[#e50914]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span>{{ isSaved ? 'In Watchlist' : 'Add to Watchlist' }}</span>
+              </button>
+
+              <button
+                type="button"
+                (click)="shareTitle()"
+                class="btn-cinema-secondary px-4 py-3 text-sm sm:text-base"
+              >
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                </svg>
+                <span>{{ shareFeedback || 'Share' }}</span>
+              </button>
+            </div>
+
+            <!-- Key Crew Strip -->
+            <div *ngIf="crewHighlights.length" class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-white/10 max-w-2xl">
+              <div *ngFor="let c of crewHighlights">
+                <p class="text-xs text-[#6c768a]">{{ c.job }}</p>
+                <p class="text-sm font-semibold text-white truncate">{{ c.name }}</p>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="absolute top-2 right-2 bg-black bg-opacity-50 p-2 rounded-lg text-white text-sm">
-          <!-- <a href="#" class="hover:underline">Expand</a> -->
+      </div>
+    </section>
+
+    <!-- Movie Overview & Facts + Legal Streaming Availability -->
+    <section id="streaming-section" class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-8">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Overview Facts Card -->
+        <div class="rounded-2xl bg-[#0e1018] border border-white/[0.08] p-6 space-y-4">
+          <h2 class="font-display text-lg font-bold text-white flex items-center gap-2">
+            <span class="h-5 w-1 rounded-full bg-[#e50914]"></span>
+            Movie Overview
+          </h2>
+          <div class="grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <p class="text-xs text-[#6c768a]">Status</p>
+              <p class="font-semibold text-white mt-0.5">{{ movies.status || 'Released' }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-[#6c768a]">Runtime</p>
+              <p class="font-semibold text-white mt-0.5">{{ formattedRuntime }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-[#6c768a]">Budget</p>
+              <p class="font-semibold text-white mt-0.5">
+                {{ movies.budget > 0 ? (movies.budget | currency:'USD':'symbol':'1.0-0') : 'Undisclosed' }}
+              </p>
+            </div>
+            <div>
+              <p class="text-xs text-[#6c768a]">Revenue</p>
+              <p class="font-semibold text-white mt-0.5">
+                {{ movies.revenue > 0 ? (movies.revenue | currency:'USD':'symbol':'1.0-0') : 'Undisclosed' }}
+              </p>
+            </div>
+          </div>
+          <div *ngIf="movies.production_companies?.length" class="pt-3 border-t border-white/[0.08]">
+            <p class="text-xs text-[#6c768a] mb-2">Production Studios</p>
+            <div class="flex flex-wrap gap-1.5">
+              <span
+                *ngFor="let studio of movies.production_companies.slice(0, 4)"
+                class="rounded-md bg-white/[0.05] px-2.5 py-1 text-xs text-[#a7b0c2]"
+              >
+                {{ studio.name }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legal Streaming Availability Card (Real TMDB Watch Providers) -->
+        <div class="lg:col-span-2 rounded-2xl bg-[#0e1018] border border-white/[0.08] p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-lg font-bold text-white flex items-center gap-2">
+                <span class="h-5 w-1 rounded-full bg-cyan-400"></span>
+                Streaming Availability
+              </h2>
+              <p class="text-xs text-[#a7b0c2] mt-0.5">Verified legal watch providers via TMDB &amp; JustWatch</p>
+            </div>
+
+            <div *ngIf="availableRegions.length > 0" class="flex items-center gap-2">
+              <label for="movie-region" class="text-xs text-[#a7b0c2]">Region:</label>
+              <select
+                id="movie-region"
+                [ngModel]="selectedRegion"
+                (ngModelChange)="onRegionChange($event)"
+                class="rounded-lg bg-[#151824] border border-white/15 px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-[#e50914]"
+              >
+                <option *ngFor="let r of availableRegions" [value]="r">{{ r }}</option>
+              </select>
+            </div>
+          </div>
+
+          <ng-container *ngIf="currentRegionProviders; else noProviders">
+            <!-- Subscription / Flatrate -->
+            <div *ngIf="currentRegionProviders.flatrate?.length" class="space-y-2.5">
+              <p class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Included with Subscription</p>
+              <div class="flex flex-wrap gap-3">
+                <a
+                  *ngFor="let p of currentRegionProviders.flatrate"
+                  [href]="currentRegionProviders.link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center gap-2.5 rounded-xl bg-white/[0.05] border border-white/10 px-3 py-2 hover:bg-white/15 hover:border-white/25 transition"
+                >
+                  <img [src]="'https://image.tmdb.org/t/p/original' + p.logo_path" [alt]="p.provider_name" class="h-8 w-8 rounded-lg object-cover"/>
+                  <span class="text-sm font-medium text-white">{{ p.provider_name }}</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Rent -->
+            <div *ngIf="currentRegionProviders.rent?.length" class="space-y-2.5">
+              <p class="text-xs font-semibold uppercase tracking-wider text-[#a7b0c2]">Rent</p>
+              <div class="flex flex-wrap gap-3">
+                <a
+                  *ngFor="let p of currentRegionProviders.rent"
+                  [href]="currentRegionProviders.link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center gap-2.5 rounded-xl bg-white/[0.05] border border-white/10 px-3 py-2 hover:bg-white/15 hover:border-white/25 transition"
+                >
+                  <img [src]="'https://image.tmdb.org/t/p/original' + p.logo_path" [alt]="p.provider_name" class="h-8 w-8 rounded-lg object-cover"/>
+                  <span class="text-sm font-medium text-white">{{ p.provider_name }}</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Buy -->
+            <div *ngIf="currentRegionProviders.buy?.length" class="space-y-2.5">
+              <p class="text-xs font-semibold uppercase tracking-wider text-[#a7b0c2]">Buy</p>
+              <div class="flex flex-wrap gap-3">
+                <a
+                  *ngFor="let p of currentRegionProviders.buy"
+                  [href]="currentRegionProviders.link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center gap-2.5 rounded-xl bg-white/[0.05] border border-white/10 px-3 py-2 hover:bg-white/15 hover:border-white/25 transition"
+                >
+                  <img [src]="'https://image.tmdb.org/t/p/original' + p.logo_path" [alt]="p.provider_name" class="h-8 w-8 rounded-lg object-cover"/>
+                  <span class="text-sm font-medium text-white">{{ p.provider_name }}</span>
+                </a>
+              </div>
+            </div>
+
+            <div *ngIf="currentRegionProviders.link" class="pt-2">
+              <a
+                [href]="currentRegionProviders.link"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition"
+              >
+                <span>View official legal streaming links on TMDB</span>
+                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+              </a>
+            </div>
+          </ng-container>
+
+          <ng-template #noProviders>
+            <div class="rounded-xl bg-white/[0.03] border border-white/[0.06] p-6 text-center">
+              <p class="text-sm text-[#a7b0c2]">
+                No legal streaming providers are currently reported for region <strong class="text-white">{{ selectedRegion }}</strong>.
+              </p>
+              <p class="text-xs text-[#6c768a] mt-1">
+                Try switching the region selector if available, or check theatrical/upcoming release status.
+              </p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cast & Crew -->
+    <section *ngIf="credits.length" class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-8">
+      <div class="mb-5 flex items-center gap-3">
+        <span class="h-6 w-1 rounded-full bg-[#e50914]"></span>
+        <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Top Billed Cast</h2>
+      </div>
+
+      <div class="no-scrollbar flex gap-4 overflow-x-auto pb-3">
+        <div
+          *ngFor="let person of credits"
+          class="w-36 sm:w-44 shrink-0 rounded-xl bg-[#0e1018] border border-white/[0.08] overflow-hidden"
+        >
+          <div class="aspect-[3/4] w-full bg-[#151824] overflow-hidden">
+            <img
+              *ngIf="person.profile_path; else castFallback"
+              [src]="'https://image.tmdb.org/t/p/w300' + person.profile_path"
+              [alt]="person.name"
+              loading="lazy"
+              class="h-full w-full object-cover"
+            />
+            <ng-template #castFallback>
+              <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#191d2b] to-[#0b0d14] text-2xl font-bold text-white/30">
+                {{ (person.name || '?').slice(0, 1) }}
+              </div>
+            </ng-template>
+          </div>
+          <div class="p-3">
+            <h3 class="font-display text-sm font-semibold text-white truncate">{{ person.name || person.original_name }}</h3>
+            <p class="text-xs text-[#a7b0c2] truncate mt-0.5">{{ person.character }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Official Trailers & Videos -->
+    <section *ngIf="movieVideos.length" id="trailer-section" class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-8">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="h-6 w-1 rounded-full bg-[#f5c518]"></span>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Official Trailers &amp; Videos</h2>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            *ngFor="let vid of movieVideos"
+            type="button"
+            (click)="selectVideo(vid)"
+            class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition border"
+            [ngClass]="
+              selectedVideo?.id === vid.id
+                ? 'bg-[#e50914] border-[#e50914] text-white'
+                : 'bg-white/[0.05] border-white/10 text-[#a7b0c2] hover:text-white'
+            "
+          >
+            {{ vid.name }}
+          </button>
         </div>
       </div>
 
-      <!-- Content Section -->
-      <div class="flex flex-col lg:w-2/3 lg:pl-6">
-        <!-- Title and Facts -->
-        <div>
-          <h2 class="text-2xl font-bold">
-            <a href="/tv/90228-dune-prophecy" class="hover:underline">{{movies.title}}</a>
-            <span class="text-gray-500">({{movies.release_date | date }})</span>
-          </h2>
-          <div class="flex items-center space-x-2 text-gray-600 mt-2">
-            <!-- Optional Badge for Rating -->
-            <span class="bg-green-700 text-white px-2 py-1 rounded">TV-MA</span>
-          
-            <!-- Dynamic Genres Display -->
-            <span>
-              <ng-container *ngFor="let genre of movies.genres; let i = index">
-                {{ genre.name }}<span *ngIf="i < movies.genres.length - 1">, </span>
-              </ng-container>
+      <div *ngIf="selectedVideoUrl" class="overflow-hidden rounded-2xl border border-white/15 bg-black shadow-2xl">
+        <div class="aspect-video w-full">
+          <iframe
+            [src]="selectedVideoUrl"
+            class="h-full w-full"
+            frameborder="0"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- Photos & Videos Gallery -->
+    <section *ngIf="images.length" class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-8">
+      <div class="mb-5 flex items-center gap-3">
+        <span class="h-6 w-1 rounded-full bg-[#e50914]"></span>
+        <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Photos &amp; Backdrops</h2>
+      </div>
+
+      <div class="no-scrollbar flex gap-4 overflow-x-auto pb-3">
+        <button
+          *ngFor="let img of images"
+          type="button"
+          (click)="lightboxImage = 'https://image.tmdb.org/t/p/original' + img.file_path"
+          class="group w-64 sm:w-80 shrink-0 aspect-video overflow-hidden rounded-xl border border-white/10 bg-[#151824]"
+        >
+          <img
+            [src]="'https://image.tmdb.org/t/p/w780' + img.file_path"
+            alt="Movie backdrop still"
+            loading="lazy"
+            class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        </button>
+      </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section *ngIf="movieReviews.length" class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-8">
+      <div class="mb-5 flex items-center gap-3">
+        <span class="h-6 w-1 rounded-full bg-[#e50914]"></span>
+        <h2 class="font-display text-xl sm:text-2xl font-bold text-white">Audience Reviews</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div *ngFor="let rev of movieReviews" class="rounded-2xl bg-[#0e1018] border border-white/[0.08] p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="flex h-9 w-9 items-center justify-center rounded-full bg-[#e50914]/20 text-sm font-bold text-[#e50914]">
+                {{ (rev.author || 'U').slice(0, 1).toUpperCase() }}
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-white">{{ rev.author }}</p>
+                <p class="text-[11px] text-[#6c768a]">{{ rev.created_at | date:'mediumDate' }}</p>
+              </div>
+            </div>
+            <span *ngIf="rev.author_details?.rating" class="rounded-full bg-[#f5c518]/15 px-2.5 py-0.5 text-xs font-bold text-[#f5c518]">
+              ★ {{ rev.author_details.rating }}/10
             </span>
           </div>
 
-        <!-- User Score and Actions -->
-        <div class="mt-4 flex items-center space-x-6">
-          <div class="flex items-center space-x-2">
-            <div class="relative w-12 h-12">
-              <svg viewBox="0 0 36 36" class="w-full h-full">
-                <path
-                  d="M18 2.0845
-                  a 15.9155 15.9155 0 1 0 0.00001 0"
-                  fill="none"
-                  stroke="#21d07a"
-                  stroke-width="3"
-                  [attr.stroke-dasharray]="movies.vote_average * 10 + ', 100'"
-                />
-              </svg>
-              <div class="absolute inset-0 flex items-center justify-center font-bold text-sm">
-                {{ movies.vote_average * 10 | number: '1.0-0' }}%
-              </div>
-            </div>
-            <div class="text-gray-800 font-semibold">User Score</div>
-          </div>
-
-          <button class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
-            Rate it!
+          <p class="text-sm leading-relaxed text-[#a7b0c2]" [ngClass]="expandedReviews[rev.id] ? '' : 'line-clamp-4'">
+            {{ rev.content }}
+          </p>
+          <button
+            *ngIf="rev.content?.length > 260"
+            type="button"
+            (click)="toggleReview(rev.id)"
+            class="text-xs font-semibold text-[#e50914] hover:underline"
+          >
+            {{ expandedReviews[rev.id] ? 'Show less' : 'Read full review' }}
           </button>
         </div>
-
-        <!-- Overview -->
-        <div class="mt-6">
-          <h3 class="text-lg font-bold">Overview</h3>
-          <p class="text-gray-700 mt-2">
-       {{movies.overview}}
-          </p>
-        </div>
-
-        <!-- Creators -->
-        <div class="mt-4">
-          <!-- <h3 class="text-lg font-bold">Creators</h3> -->
-          <ul class="space-y-1">
-            <li>
-              <h5 >Runtime - {{movies.runtime}}</h5>
-              <span class="text-gray-500"> </span>
-            </li>
-            <li>
-              <!-- <a href="/person/1215681-alison-schapker" class="text-blue-500 hover:underline">Alison Schapker</a> -->
-              <h5> tagline  - {{movies.tagline}} </h5>
-            </li>
-          </ul>
-        </div>
-
-        <!-- Watch Now -->
-        <div class="mt-6 flex items-center space-x-4">
-          <img
-            src="https://media.themoviedb.org/t/p/original/boMYreJ9JWNDnXiHUfoix4oYhBc.jpg"
-            alt="Jio Cinema"
-            class="w-12 h-12 rounded-lg"
-          />
-          <div>
-            <h4 class="text-lg font-bold text-gray-700">Now Streaming</h4>
-            <a
-              href="/tv/90228-dune-prophecy/watch"
-              class="text-blue-500 hover:underline text-lg"
-            >
-              Watch Now
-            </a>
-          </div>
-        </div>
       </div>
-    </div>
+    </section>
+
+    <!-- Similar Movies -->
+    <app-movie-carousel
+      *ngIf="similarMovies.length"
+      title="Similar Movies"
+      subtitle="More titles you might enjoy"
+      [movies]="similarMovies"
+      mediaType="movie"
+    ></app-movie-carousel>
+  </ng-container>
+
+  <!-- Image Lightbox -->
+  <div
+    *ngIf="lightboxImage"
+    class="fixed inset-0 z-[120] flex items-center justify-center bg-black/90 backdrop-blur-md p-4"
+    (click)="lightboxImage = null"
+  >
+    <img [src]="lightboxImage" alt="Full preview" class="max-h-[88vh] max-w-full rounded-xl shadow-2xl"/>
   </div>
 </div>
 
-
-
-
-<div class="container mx-auto px-4 py-8 ">
-  <!-- Header -->
-  <div class="mb-6">
-    <div class="flex justify-between items-center">
-      <h2 class="text-2xl font-bold text-gray-800">Cast</h2>
-
-      <!-- Tabs -->
-      
-    </div>
-  </div>
-
-  <!-- Cards Section -->
-  <!-- <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3"> -->
-  <div class="flex flex-row overflow-x-auto">
-    <!-- Card 1 -->
-    <div *ngFor="let movie of credits"
-      class="mr-8 transition ease-in-out delay-150 hover:-translate-y-1 hover:scale-110 bg-white shadow rounded-s-xl ">
-
-      <div class="relative w-52 rounded-s-xl"  >
-        <!-- <a [routerLink]="['/movie', movie.id]" > -->
-          <img [src]="'https://image.tmdb.org/t/p/w500/' + movie.profile_path" [alt]="movie.character" class="w-screen-sm h-screen-sm">
-        <!-- </a>/ -->
-        <!-- <div class="absolute top-2 right-2 bg-gray-800 text-white rounded-full p-2 cursor-pointer">
-            <span class="material-icons">more_horiz</span>
-          </div> -->
-      </div>
-      <div class="p-4">
-        <!-- <div class="flex items-center space-x-2 mb-2">
-            <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-green-500 font-bold">
-              84%
-            </div>
-          </div> -->
-        <h3 class="text-lg font-semibold"><a class="hover:text-blue-600" >{{ movie.title}}{{movie.name}}{{movie.original_name
-}}</a></h3>
-        <p class="text-gray-600 text-sm">{{ movie.character }}{{movie.first_air_date}}</p>
-      </div>
-    </div>
-
-    <!-- Card 2 -->
-
-
-  </div>
-</div>
-
-
-<!-- trailer -->
-<div *ngIf="officialTrailer" class="bg-white shadow-lg rounded-lg p-6 mb-6">
-  <h3 class="text-2xl font-semibold mb-4">{{ officialTrailer.name }}</h3>
-  
-  <!-- Trailer Video -->
-  <div class="relative pb-[56.25%] overflow-hidden rounded-lg">
-    <iframe
-      [src]="getSafeUrl('https://www.youtube.com/embed/' + officialTrailer.key)"
-      frameborder="0"
-      class="absolute top-0 left-0 w-full h-full"
-      allow="autoplay; encrypted-media"
-      allowfullscreen
-    ></iframe>
-  </div>
-</div>
-
-<div class="grid justify-items-center"> 
-<button type="button" class="text-white items-center justify-center bg-gradient-to-r from-green-400 via-green-500 to-green-600 hover:bg-gradient-to-br focus:ring-4 focus:outline-none focus:ring-green-300 dark:focus:ring-green-800 font-medium rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2"><a href="https://hubcloud.club/drive/thygqkcppg1kikl">Download</a></button>
-</div>
-<div class="container mx-auto px-4 py-8 ">
-  <!-- Header -->
-  <div class="mb-6">
-    <div class="flex justify-between items-center">
-      <h2 class="text-2xl font-bold text-gray-800">Similar</h2>
-
-      <!-- Tabs -->
-      
-    </div>
-  </div>
-
-  
-  <!-- Cards Section -->
-  <!-- <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3"> -->
-  <div class="flex flex-row overflow-x-auto">
-    <!-- Card 1 -->
-    <div *ngFor="let movie of similarMovies"
-      class="mr-8 transition ease-in-out delay-150 hover:-translate-y-1 hover:scale-110 bg-white shadow rounded-s-xl ">
-
-      <div class="relative w-72 rounded-s-xl"  >
-        <a [routerLink]="['/movies', movie.id]" >
-          <img [src]="'https://image.tmdb.org/t/p/w500/' + movie.poster_path" [alt]="movie.title" class="w-screen-sm h-screen-sm">
-        </a>
-        <!-- <div class="absolute top-2 right-2 bg-gray-800 text-white rounded-full p-2 cursor-pointer">
-            <span class="material-icons">more_horiz</span>
-          </div> -->
-      </div>
-      <div class="p-4">
-        <!-- <div class="flex items-center space-x-2 mb-2">
-            <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-green-500 font-bold">
-              84%
-            </div>
-          </div> -->
-        <h3 class="text-lg font-semibold"><a [routerLink]="['/movies', movie.id]"  class="hover:text-blue-600" >{{ movie.title}}{{movie.name}}</a></h3>
-        <p class="text-gray-600 text-sm">{{ movie.release_date }}{{movie.first_air_date}}</p>
-      </div>
-    </div>
-
-    <!-- Card 2 -->
-
-
-  </div>
-</div>
-
+<app-footer></app-footer>

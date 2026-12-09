@@ -1,78 +1,166 @@
+<section
+  class="relative w-full min-h-[76vh] sm:min-h-[82vh] lg:min-h-[88vh] flex items-end overflow-hidden bg-[#07080d]"
+  (mouseenter)="isPaused = true"
+  (mouseleave)="isPaused = false"
+>
+  <!-- Skeleton Hero Loading State -->
+  <div *ngIf="loading" class="absolute inset-0 skeleton-shimmer"></div>
 
-<div class=" bg-gray-900 text-white py-12" [ngStyle]="{'background-image': 'url(' + backgroundImageUrl + ')'}">
-    <div id="media_v4" class="media discover">
-      <div class="max-w-5xl mx-auto px-6">
-        <div class="text-center mb-8">
-          <h2 class="text-3xl font-bold mb-2">Welcome.</h2>
-          <h3 class="text-lg font-light text-gray-300">
-            Millions of movies, TV shows, and people to discover. Explore now.
-          </h3>
-        </div>
-  
-        <!-- <div class="flex justify-center">
-          <form id="inner_search_form" action="/search" method="get" accept-charset="utf-8" class="w-full max-w-lg">
-            <div class="relative">
-              <input 
-                id="inner_search_v4"
-                name="query"
-                type="text"
-                placeholder="Search for a movie, tv show, person..."
-                class="w-full py-3 pl-4 pr-10 bg-gray-800 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                autocomplete="off"
-                autocorrect="off"
-                spellcheck="false"
-              />
-              <button
-                type="submit"
-                class="absolute top-0 right-0 h-full px-4 text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                (click)="shuffleImage()">
-                Search
-              </button>
-            </div>
-          </form>
-        </div> -->
-        
-        <!-- <form class="mx-auto"> -->
-          <div class="mx-auto">
-          <div class="relative">
-            <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
-              <svg
-                class="w-4 h-4 text-gray-500 dark:text-gray-400"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 20 20"
-              >
-                <path
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"
-                />
-              </svg>
-            </div>
-            <input
-              type="text"
-              [(ngModel)]="search"
-             class="block w-full p-4 ps-10 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-              placeholder="Search Mockups, Logos..."
-              required
-            />
-      
-             <button
-              type="button"
-              (click)="handleClick()"
-             
-              class="text-white absolute end-2.5 bottom-2.5 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
-        
-         >
-              Search
-            </button>
-          </div>
-        </div>
-        
+  <!-- Backdrop Slides -->
+  <ng-container *ngIf="!loading && slides.length > 0">
+    <div
+      *ngFor="let slide of slides; let i = index"
+      class="absolute inset-0 transition-opacity duration-700 ease-out"
+      [ngClass]="i === activeIndex ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none -z-10'"
+    >
+      <img
+        [src]="'https://image.tmdb.org/t/p/original' + slide.backdrop_path"
+        [alt]="slide.title || slide.name"
+        class="h-full w-full object-cover object-center scale-[1.02]"
+      />
+    </div>
+  </ng-container>
+
+  <!-- Multi-layer Cinematic Vignette Overlays -->
+  <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#07080d] via-[#07080d]/75 to-transparent z-[1]"></div>
+  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07080d] via-[#07080d]/35 to-black/50 z-[1]"></div>
+
+  <!-- Foreground Hero Content -->
+  <div
+    *ngIf="currentSlide"
+    class="relative z-10 mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10 pb-14 sm:pb-20 pt-28 animate-fade-up"
+  >
+    <div class="max-w-2xl space-y-4 sm:space-y-5">
+      <!-- Featured Pill + Metadata Row -->
+      <div class="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm font-semibold">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#e50914] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-lg shadow-red-900/40">
+          <span class="h-1.5 w-1.5 rounded-full bg-white animate-pulse"></span>
+          Featured {{ currentMediaType === 'tv' ? 'Series' : 'Movie' }}
+        </span>
+
+        <span
+          *ngIf="currentSlide.vote_average"
+          class="inline-flex items-center gap-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-3 py-1 text-[#f5c518]"
+        >
+          ★ {{ currentSlide.vote_average | number:'1.1-1' }}
+          <span class="text-[#a7b0c2] font-normal text-xs">IMDb</span>
+        </span>
+
+        <span *ngIf="currentYear" class="rounded-full bg-white/10 backdrop-blur-md px-3 py-1 text-white/90">
+          {{ currentYear }}
+        </span>
+
+        <span *ngIf="currentRuntime" class="rounded-full bg-white/10 backdrop-blur-md px-3 py-1 text-white/90">
+          {{ currentRuntime }}
+        </span>
+      </div>
+
+      <!-- Movie Title -->
+      <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.06] drop-shadow-md">
+        {{ currentTitle }}
+      </h1>
+
+      <!-- Genre Tags -->
+      <div *ngIf="currentGenres.length > 0" class="flex flex-wrap items-center gap-2">
+        <span
+          *ngFor="let g of currentGenres"
+          class="rounded-md bg-white/[0.08] border border-white/10 px-2.5 py-1 text-xs font-medium text-[#e2e8f0] backdrop-blur-sm"
+        >
+          {{ g }}
+        </span>
+      </div>
+
+      <!-- Short Movie Description -->
+      <p class="text-sm sm:text-base lg:text-lg leading-relaxed text-[#cbd5e1] line-clamp-3 max-w-xl">
+        {{ currentSlide.overview }}
+      </p>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center gap-3 pt-2">
+        <button
+          type="button"
+          (click)="watchTrailer()"
+          class="btn-cinema-primary px-6 py-3 text-sm sm:text-base"
+        >
+          <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
+          </svg>
+          <span>Watch Trailer</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="viewDetails()"
+          class="btn-cinema-secondary px-6 py-3 text-sm sm:text-base"
+        >
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span>View Details</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="toggleWatchlist()"
+          [attr.aria-label]="isCurrentSaved ? 'Remove from Watchlist' : 'Add to Watchlist'"
+          class="btn-cinema-secondary h-11 w-11 sm:w-auto sm:px-4 text-sm"
+          [ngClass]="isCurrentSaved ? '!border-[#e50914] !bg-[#e50914]/25' : ''"
+        >
+          <svg *ngIf="!isCurrentSaved" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
+          <svg *ngIf="isCurrentSaved" class="h-5 w-5 text-[#e50914]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+          </svg>
+          <span class="hidden sm:inline">{{ isCurrentSaved ? 'Saved' : 'Watchlist' }}</span>
+        </button>
       </div>
     </div>
-</div>
-  
+
+    <!-- Bottom Carousel Controls & Indicators -->
+    <div *ngIf="slides.length > 1" class="mt-8 sm:mt-10 flex items-center justify-between gap-4">
+      <!-- Pill Indicators -->
+      <div class="flex items-center gap-2">
+        <button
+          *ngFor="let slide of slides; let i = index"
+          type="button"
+          (click)="goToSlide(i)"
+          [attr.aria-label]="'Go to slide ' + (i + 1)"
+          class="h-1.5 rounded-full transition-all duration-300"
+          [ngClass]="
+            i === activeIndex
+              ? 'w-10 bg-[#e50914] shadow-[0_0_12px_rgba(229,9,20,0.8)]'
+              : 'w-3 bg-white/30 hover:bg-white/60'
+          "
+        ></button>
+      </div>
+
+      <!-- Prev / Next Slide Controls -->
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline text-xs font-medium text-[#a7b0c2] mr-2">
+          {{ activeIndex + 1 }} / {{ slides.length }}
+        </span>
+        <button
+          type="button"
+          (click)="prevSlide()"
+          aria-label="Previous slide"
+          class="flex h-10 w-10 items-center justify-center rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-white hover:bg-white/20 transition"
+        >
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <button
+          type="button"
+          (click)="nextSlide()"
+          aria-label="Next slide"
+          class="flex h-10 w-10 items-center justify-center rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-white hover:bg-white/20 transition"
+        >
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,152 +1,162 @@
-import { Component } from '@angular/core';
-import { MoviesService } from '../movies.service';
+import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { MoviesService } from '../movies.service';
 
 @Component({
-    selector: 'app-traler',
-    templateUrl: './traler.component.html',
-    styleUrl: './traler.component.css',
-    standalone: false
+  selector: 'app-traler',
+  templateUrl: './traler.component.html',
+  styleUrl: './traler.component.css',
+  standalone: false,
 })
-export class TralerComponent {
+export class TralerComponent implements OnInit {
   movies: any[] = [];
   movieVideos: any[] = [];
-  isModalOpen: boolean=false;
+  isModalOpen = false;
   officialTrailer: any;
   selectedMovieId: string | undefined;
   movieid: any;
   sanitizedTrailerUrl: SafeResourceUrl | null = null;
-  constructor(private tmdbService: MoviesService,
-    private sanitizer: DomSanitizer
-  ) {}
+  activeTab: 'movies' | 'tv' = 'movies';
+  activeTrailerTitle = '';
+  loading = true;
+  trailerError = '';
+  backgroundImage = '';
+
+  readonly skeletons = Array.from({ length: 6 });
+  private readonly isBrowser: boolean;
+
+  constructor(
+    private tmdbService: MoviesService,
+    private sanitizer: DomSanitizer,
+    @Inject(PLATFORM_ID) platformId: object
+  ) {
+    this.isBrowser = isPlatformBrowser(platformId);
+  }
 
   ngOnInit(): void {
+    if (!this.isBrowser) return;
     this.fetchMovie();
-   
   }
 
-
-
-  backgroundImage: string = '';
-
-  // Triggered on hover
-
-  updateBackground(backdropPath: string) {
-    this.backgroundImage = `https://image.tmdb.org/t/p/original/${backdropPath}`;
-  }
-
-  // Reset on leave
-
-  resetBackground() {
-    this.backgroundImage = 'https://media.themoviedb.org/t/p/w1920_and_h427_multi_faces/ypYVX2NEm0F3HVXlqwvkwMVsW2R.jpg';
-  }
-  fetchMovie() {
-    this.tmdbService.getTrendingMovieDetails().subscribe(
-      (data) => {
-        this.movies = data.results;
-        console.log('Movie popular Details:', data);
-      },
-      (error) => console.error(error)
-    );
-  }
-
-  fetchTV() {
-    this.tmdbService.getTVDetails().subscribe(
-      (data) => {
-        this.movies = data.results;
-        console.log('Movie popular Details:', data);
-      },
-      (error) => console.error(error)
-    );
-  }
-
-  fetchMovieVideos() {
-    this.tmdbService.getMovieVideos(this.movieid).subscribe(
-      (data) => {
-
-        console.log('vedio',data);
-        this.movieVideos = data.results;
-        this.findOfficialTrailer();
-      },
-      (error) => console.error(error)
-    );
-  }
-  findOfficialTrailer(): void {
-    if (Array.isArray(this.movieVideos)) {
-      this.officialTrailer = this.movieVideos.find((trailer) => trailer.name === 'Official Trailer');
-      console.log('Official Trailer:', this.officialTrailer);
-    } else {
-      console.error('Error: movieVideos is not an array');
+  updateBackground(backdropPath: string): void {
+    if (backdropPath) {
+      this.backgroundImage = `https://image.tmdb.org/t/p/w1280${backdropPath}`;
     }
   }
 
-  // Open the trailer modal
-  openTrailerModal(movieId: any): void {
-    // Your logic to fetch movie data (trailer) here
-    this.tmdbService.getMovieVideos(movieId).subscribe(
-      (data) => {
-
-        console.log('vedio',data);
-        this.movieVideos = data.results;
-
-        const trailer = this.movieVideos.find(trailer => trailer.name === 'Official Trailer');
-
-        if (trailer) {
-          this.officialTrailer = trailer;
-          // Use DomSanitizer to mark the URL as safe
-          this.sanitizedTrailerUrl = this.sanitizer.bypassSecurityTrustResourceUrl(`https://www.youtube.com/embed/${trailer.key}`);
-          this.isModalOpen = true;
-        } else {
-          console.error('Official trailer not found');
-        }
-        // this.findOfficialTrailer();
-      },
-      (error) => console.error(error)
-    );
-
-
+  resetBackground(): void {
+    if (this.movies[0]?.backdrop_path) {
+      this.backgroundImage = `https://image.tmdb.org/t/p/w1280${this.movies[0].backdrop_path}`;
+    }
   }
 
-  openTVTrailerModal(movieId: any): void {
-    // Your logic to fetch movie data (trailer) here
-    this.tmdbService.getTvVideos(movieId).subscribe(
-      (data) => {
-
-        console.log('vedio',data);
-        this.movieVideos = data.results;
-
-        const trailer = this.movieVideos.find(trailer => trailer.name === 'Official Trailer');
-
-        if (trailer) {
-          this.officialTrailer = trailer;
-          // Use DomSanitizer to mark the URL as safe
-          this.sanitizedTrailerUrl = this.sanitizer.bypassSecurityTrustResourceUrl(`https://www.youtube.com/embed/${trailer.key}`);
-          this.isModalOpen = true;
-        } else {
-          console.error('Official trailer not found');
+  fetchMovie(): void {
+    this.activeTab = 'movies';
+    this.loading = true;
+    this.tmdbService.getMovies('now_playing', 1).subscribe({
+      next: (data) => {
+        const list: any[] = Array.isArray(data?.results) ? data.results : [];
+        this.movies = list.filter((m) => m.backdrop_path);
+        if (this.movies[0]?.backdrop_path) {
+          this.backgroundImage = `https://image.tmdb.org/t/p/w1280${this.movies[0].backdrop_path}`;
         }
-        // this.findOfficialTrailer();
+        this.loading = false;
       },
-      (error) => console.error(error)
-    );
-
-
-  }
-
-  // Fetch official trailer for the selected movie
-  fetchTrailer(movieId: any): void {
-    this.tmdbService.getMovieVideos(movieId).subscribe((response: any) => {
-      console.log('response', response);
-      // Find the official trailer
-      this.officialTrailer = response.results.find((video: any) => video.type === 'Trailer' && video.name === 'Official Trailer');
-      console.log('Found trailer:', this.officialTrailer);
+      error: () => {
+        this.loading = false;
+      },
     });
   }
 
-  // Close the trailer modal
+  fetchTV(): void {
+    this.activeTab = 'tv';
+    this.loading = true;
+    this.tmdbService.getTVDetails().subscribe({
+      next: (data) => {
+        const list: any[] = Array.isArray(data?.results) ? data.results : [];
+        this.movies = list.filter((m) => m.backdrop_path);
+        if (this.movies[0]?.backdrop_path) {
+          this.backgroundImage = `https://image.tmdb.org/t/p/w1280${this.movies[0].backdrop_path}`;
+        }
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+      },
+    });
+  }
+
+  openMediaTrailer(movie: any): void {
+    this.activeTrailerTitle = movie?.title || movie?.name || 'Official Trailer';
+    this.trailerError = '';
+    const isTv = this.activeTab === 'tv' || (!movie?.title && movie?.name);
+    if (isTv) {
+      this.openTVTrailerModal(movie.id);
+    } else {
+      this.openTrailerModal(movie.id);
+    }
+  }
+
+  private pickBestTrailer(videos: any[]): any {
+    if (!Array.isArray(videos)) return null;
+    return (
+      videos.find((v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official) ||
+      videos.find((v) => v.site === 'YouTube' && v.type === 'Trailer') ||
+      videos.find((v) => v.site === 'YouTube' && v.type === 'Teaser') ||
+      videos.find((v) => v.site === 'YouTube')
+    );
+  }
+
+  openTrailerModal(movieId: any): void {
+    this.tmdbService.getMovieVideos(movieId).subscribe({
+      next: (data) => {
+        this.movieVideos = Array.isArray(data?.results) ? data.results : [];
+        const trailer = this.pickBestTrailer(this.movieVideos);
+        if (trailer?.key) {
+          this.officialTrailer = trailer;
+          this.sanitizedTrailerUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
+            `https://www.youtube.com/embed/${trailer.key}?autoplay=1&rel=0`
+          );
+          this.isModalOpen = true;
+        } else {
+          this.trailerError = 'No YouTube trailer available for this title.';
+          this.isModalOpen = true;
+        }
+      },
+      error: () => {
+        this.trailerError = 'Unable to load trailer right now.';
+        this.isModalOpen = true;
+      },
+    });
+  }
+
+  openTVTrailerModal(movieId: any): void {
+    this.tmdbService.getTvVideos(movieId).subscribe({
+      next: (data) => {
+        this.movieVideos = Array.isArray(data?.results) ? data.results : [];
+        const trailer = this.pickBestTrailer(this.movieVideos);
+        if (trailer?.key) {
+          this.officialTrailer = trailer;
+          this.sanitizedTrailerUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
+            `https://www.youtube.com/embed/${trailer.key}?autoplay=1&rel=0`
+          );
+          this.isModalOpen = true;
+        } else {
+          this.trailerError = 'No YouTube trailer available for this series.';
+          this.isModalOpen = true;
+        }
+      },
+      error: () => {
+        this.trailerError = 'Unable to load trailer right now.';
+        this.isModalOpen = true;
+      },
+    });
+  }
+
   closeTrailerModal(): void {
     this.isModalOpen = false;
     this.sanitizedTrailerUrl = null;
+    this.trailerError = '';
   }
 }
-

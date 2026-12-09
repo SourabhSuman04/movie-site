@@ -1,96 +1,407 @@
-<header class="relative flex flex-col items-center justify-between p-4 bg-sky-950 shadow-md text-white ">
-    <div class="content w-full flex items-center justify-between">
-      <div class="sub_media flex items-center">
-        <!-- Logo -->
-        <a class="logo" href="/" aria-label="Home">
-          <img src="assets/logo.png" alt="The Movie Database (TMDB)" class="w-40"/>
+<header
+  class="fixed top-0 inset-x-0 z-50 transition-all duration-300"
+  [ngClass]="
+    isScrolled || isMobileMenuOpen || isSearchOpen
+      ? 'bg-[#07080d]/95 backdrop-blur-xl border-b border-white/[0.08] shadow-lg shadow-black/40'
+      : 'bg-gradient-to-b from-[#07080d]/90 via-[#07080d]/55 to-transparent'
+  "
+>
+  <div class="mx-auto flex h-16 sm:h-[72px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+    <!-- Left: Logo + Desktop Nav -->
+    <div class="flex items-center gap-7 lg:gap-9">
+      <a
+        routerLink="/"
+        (click)="closeAllMenus()"
+        aria-label="MoviezHorizon Home"
+        class="flex items-center gap-2.5 group shrink-0"
+      >
+        <img
+          src="assets/logo.png"
+          alt="MoviezHorizon"
+          class="h-9 sm:h-10 w-auto object-contain transition-transform group-hover:scale-105"
+        />
+        <div class="flex flex-col">
+          <span class="font-display text-lg sm:text-xl font-extrabold tracking-tight text-white leading-none">
+            Moviez<span class="text-[#e50914]">Horizon</span>
+          </span>
+          <span class="hidden sm:block text-[10px] uppercase tracking-[0.18em] text-[#6c768a] font-semibold mt-0.5">
+            Stream Discovery
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden lg:flex items-center gap-1" aria-label="Main navigation">
+        <a
+          routerLink="/"
+          routerLinkActive="text-white bg-white/10"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="px-3.5 py-2 rounded-full text-sm font-medium text-[#a7b0c2] hover:text-white hover:bg-white/[0.06] transition"
+        >
+          Home
         </a>
-  
-        <!-- Dropdown Menu Navigation -->
-        <ul class="dropdown_menu flex space-x-4 ml-8">
-          <li class="relative group">
-            <a class="text-white flex items-center text-xl font-semibold">
-              Movies <span class="ml-1">&#9662;</span>
-            </a>
-            <div class="absolute top-full left-0 hidden group-hover:block bg-white text-black shadow-lg p-2">
-              <a routerLink="/movie/popular" class="block px-4 py-2">Popular</a>
-              <a routerLink="/movie/now_playing" class="block px-4 py-2">Now Playing</a>
-              <a routerLink="/movie/upcoming" class="block px-4 py-2">Upcoming</a>
-              <a routerLink="/movie/top_rated" class="block px-4 py-2">Top Rated</a>
-            </div>
-          </li>
-       
-  
-          <li class="relative group">
-            <a href="/tv" aria-label="TV Shows" class="text-white  flex items-center  text-xl font-semibold">
-              TV Shows <span class="ml-1">&#9662;</span>
-            </a>
-            <div class="absolute top-full left-0 hidden group-hover:block bg-white text-black shadow-lg p-2">
-              <a routerLink="/tv/popular" class="block px-4 py-2">Popular</a>
-              <a routerLink="/tv/airing_today" class="block px-4 py-2">Airing Today</a>
-              <a routerLink="/tv/on_the_air" class="block px-4 py-2">On TV</a>
-              <a routerLink="/tv/top_rated" class="block px-4 py-2">Top Rated</a>
-            </div>
-          </li>
-  
-          <li class="relative group">
-            <a href="/person" aria-label="People" class="text-white  flex items-center text-xl font-semibold">
-              People <span class="ml-1">&#9662;</span>
-            </a>
-            <div class="absolute top-full left-0 hidden group-hover:block bg-white text-black shadow-lg p-2">
-              <a href="/person" class="block px-4 py-2">Popular People</a>
-            </div>
-          </li>
-  
-          <li class="relative group">
-            <a href="#" aria-label="More" class="text-white  flex items-center text-xl font-semibold">
-              More <span class="ml-1">&#9662;</span>
-            </a>
-            <div class="absolute top-full left-0 hidden group-hover:block bg-white text-black shadow-lg p-2">
-              <a href="/discuss" class="block px-4 py-2">Discussions</a>
-              <a href="/leaderboard" class="block px-4 py-2">Leaderboard</a>
-              <a href="/talk" class="block px-4 py-2">Support</a>
-              <a href="/login?to=read_me&amp;redirect_uri=/docs" class="block px-4 py-2" target="_blank">API</a>
-            </div>
-          </li>
-        </ul>
-      </div>
-<!--   
-      <!-- Right Side Actions --
-      <div class="flex items-center space-x-4">
-        <ul class="flex items-center space-x-2">
-          <li class="glyph new_buttons">
-            <a href="#" aria-label="Create New Movie or TV Show" class="p-2 text-gray-700">
-              <span class="glyphicons_v2 plus white">&#43;</span>
-            </a>
-          </li>
-          <li class="translate">
-            <div class="text-gray-700">en</div>
-          </li>
-          <li class="glyph notifications relative">
-            <a href="/settings/notifications" aria-label="Notifications" class="p-2 text-gray-700">
-              <span class="glyphicons_v2 bell svg invert">🔔</span>
-            </a>
-            <div class="badge absolute top-0 right-0 text-xs bg-red-500 text-white rounded-full px-1">1</div>
-          </li>
-          <li class="user">
-            <a href="/u/sourabhsuman" aria-label="Profile and Settings" class="p-2 text-gray-700">
-              <span class="avatar bg-pink-500 text-white rounded-full p-1">s</span>
-            </a>
-          </li>
-          <li class="glyph search_buttons">
-            <a href="/search" aria-label="Search" class="p-2 text-gray-700">
-              <span class="glyphicons_v2 search blue">🔍</span>
-            </a>
-          </li>
-        </ul>
-      </div> -->
 
+        <!-- Movies Dropdown -->
+        <div class="relative group">
+          <button
+            type="button"
+            class="inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-sm font-medium text-[#a7b0c2] group-hover:text-white group-hover:bg-white/[0.06] transition"
+          >
+            <span>Movies</span>
+            <svg class="h-3.5 w-3.5 opacity-70 transition-transform group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="pointer-events-none opacity-0 translate-y-1 group-hover:pointer-events-auto group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 absolute left-0 top-full pt-2 w-52">
+            <div class="rounded-xl bg-[#0e1018]/95 backdrop-blur-xl border border-white/15 p-1.5 shadow-2xl">
+              <a routerLink="/movie/popular" routerLinkActive="bg-[#e50914]/15 text-white" class="flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm text-[#a7b0c2] hover:bg-white/[0.07] hover:text-white transition">
+                <span>Popular Movies</span>
+                <span class="text-[10px] text-[#6c768a]">Hot</span>
+              </a>
+              <a routerLink="/movie/now_playing" routerLinkActive="bg-[#e50914]/15 text-white" class="flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm text-[#a7b0c2] hover:bg-white/[0.07] hover:text-white transition">
+                <span>Now Playing</span>
+              </a>
+              <a routerLink="/movie/upcoming" routerLinkActive="bg-[#e50914]/15 text-white" class="flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm text-[#a7b0c2] hover:bg-white/[0.07] hover:text-white transition">
+                <span>Upcoming</span>
+              </a>
+              <a routerLink="/movie/top_rated" routerLinkActive="bg-[#e50914]/15 text-white" class="flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm text-[#a7b0c2] hover:bg-white/[0.07] hover:text-white transition">
+                <span>Top Rated</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- TV Shows Dropdown -->
+        <div class="relative group">
+          <button
+            type="button"
+            class="inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-sm font-medium text-[#a7b0c2] group-hover:text-white group-hover:bg-white/[0.06] transition"
+          >
+            <span>TV Shows</span>
+            <svg class="h-3.5 w-3.5 opacity-70 transition-transform group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="pointer-events-none opacity-0 translate-y-1 group-hover:pointer-events-auto group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 absolute left-0 top-full pt-2 w-52">
+            <div class="rounded-xl bg-[#0e1018]/95 backdrop-blur-xl border border-white/15 p-1.5 shadow-2xl">
+              <a routerLink="/tv/popular" routerLinkActive="bg-[#e50914]/15 text-white" class="block rounded-lg px-3.5 py-2.5 text-sm text-[#a7b0c2] hover:bg-white/[0.07] hover:text-white transition">Popular Series</a>
+              <a routerLink="/tv/airing_today" routerLinkActive="bg-[#e50914]/15 text-white" class="block rounded-lg px-3.5 py-2.5 text-sm text-[#a7b0c2] hover:bg-white/[0.07] hover:text-white transition">Airing Today</a>
+              <a routerLink="/tv/on_the_air" routerLinkActive="bg-[#e50914]/15 text-white" class="block rounded-lg px-3.5 py-2.5 text-sm text-[#a7b0c2] hover:bg-white/[0.07] hover:text-white transition">On The Air</a>
+              <a routerLink="/tv/top_rated" routerLinkActive="bg-[#e50914]/15 text-white" class="block rounded-lg px-3.5 py-2.5 text-sm text-[#a7b0c2] hover:bg-white/[0.07] hover:text-white transition">Top Rated Series</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Genres Dropdown -->
+        <div class="relative group">
+          <a
+            routerLink="/genres"
+            routerLinkActive="text-white bg-white/10"
+            class="inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-sm font-medium text-[#a7b0c2] hover:text-white hover:bg-white/[0.06] transition"
+          >
+            <span>Genres</span>
+            <svg class="h-3.5 w-3.5 opacity-70 transition-transform group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </a>
+          <div class="pointer-events-none opacity-0 translate-y-1 group-hover:pointer-events-auto group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 absolute left-0 top-full pt-2 w-72">
+            <div class="rounded-xl bg-[#0e1018]/95 backdrop-blur-xl border border-white/15 p-2.5 shadow-2xl">
+              <div class="grid grid-cols-2 gap-1">
+                <a
+                  *ngFor="let g of quickGenres"
+                  [routerLink]="['/genres', g.id]"
+                  class="rounded-lg px-3 py-2 text-sm text-[#a7b0c2] hover:bg-white/[0.08] hover:text-white transition"
+                >
+                  {{ g.name }}
+                </a>
+              </div>
+              <div class="mt-2 border-t border-white/10 pt-2">
+                <a routerLink="/genres" class="block rounded-lg px-3 py-2 text-xs font-semibold text-[#e50914] hover:bg-white/[0.06] transition">
+                  Browse All Genres →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <a
+          routerLink="/trending"
+          routerLinkActive="text-white bg-white/10"
+          class="px-3.5 py-2 rounded-full text-sm font-medium text-[#a7b0c2] hover:text-white hover:bg-white/[0.06] transition"
+        >
+          Trending
+        </a>
+      </nav>
     </div>
-  
-    <!-- Search Bar -->
-   
 
+    <!-- Right Actions: Expandable Search, Watchlist, Profile, Mobile Hamburger -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Expandable Search Bar (Desktop & Tablet) -->
+      <div class="relative hidden sm:flex items-center">
+        <div
+          class="flex items-center overflow-hidden rounded-full transition-all duration-300"
+          [ngClass]="
+            isSearchOpen
+              ? 'w-64 md:w-80 bg-[#151824] border border-white/20 px-3 py-1.5 shadow-lg'
+              : 'w-9 h-9 justify-center bg-white/[0.06] border border-white/10 hover:bg-white/15'
+          "
+        >
+          <button
+            type="button"
+            (click)="toggleSearch()"
+            aria-label="Toggle search"
+            class="flex h-6 w-6 shrink-0 items-center justify-center text-[#a7b0c2] hover:text-white transition"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </button>
 
-  </header>
-  
+          <input
+            *ngIf="isSearchOpen"
+            #navSearchInput
+            type="text"
+            [ngModel]="searchQuery"
+            (ngModelChange)="onSearchInput($event)"
+            (keydown.enter)="submitSearch()"
+            placeholder="Search movies, series..."
+            class="ml-2 w-full bg-transparent text-sm text-white placeholder-[#6c768a] focus:outline-none"
+          />
+
+          <button
+            *ngIf="isSearchOpen && searchQuery"
+            type="button"
+            (click)="onSearchInput('')"
+            aria-label="Clear search"
+            class="ml-1 text-[#6c768a] hover:text-white"
+          >
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Live Search Suggestions Popover -->
+        <div
+          *ngIf="isSearchOpen && (suggestions.length > 0 || isSearching)"
+          class="absolute right-0 top-full mt-2.5 w-80 md:w-96 rounded-2xl bg-[#0e1018]/95 backdrop-blur-xl border border-white/15 shadow-2xl overflow-hidden animate-fade-in"
+        >
+          <div *ngIf="isSearching" class="px-4 py-3 text-xs text-[#a7b0c2]">Searching titles...</div>
+          <div *ngFor="let item of suggestions" (click)="openSuggestion(item)" class="flex items-center gap-3 px-3.5 py-2.5 hover:bg-white/[0.07] cursor-pointer transition border-b border-white/[0.05] last:border-0">
+            <img
+              *ngIf="item.poster_path; else miniFallback"
+              [src]="'https://image.tmdb.org/t/p/w92' + item.poster_path"
+              [alt]="item.title || item.name"
+              class="h-12 w-8 rounded object-cover shrink-0 bg-[#151824]"
+            />
+            <ng-template #miniFallback>
+              <div class="h-12 w-8 rounded bg-[#151824] flex items-center justify-center text-[10px] text-[#6c768a] shrink-0">N/A</div>
+            </ng-template>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-semibold text-white truncate">{{ item.title || item.name }}</p>
+              <div class="flex items-center gap-2 text-[11px] text-[#a7b0c2] mt-0.5">
+                <span class="uppercase tracking-wider text-[10px] text-[#e50914] font-bold">
+                  {{ item.media_type === 'tv' ? 'TV' : 'Movie' }}
+                </span>
+                <span *ngIf="item.release_date || item.first_air_date">
+                  {{ (item.release_date || item.first_air_date).slice(0, 4) }}
+                </span>
+                <span *ngIf="item.vote_average" class="text-[#f5c518]">★ {{ item.vote_average | number:'1.1-1' }}</span>
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            (click)="submitSearch()"
+            class="w-full bg-white/[0.04] px-4 py-2.5 text-center text-xs font-semibold text-[#a7b0c2] hover:bg-white/[0.08] hover:text-white transition"
+          >
+            View all results for “{{ searchQuery }}” →
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Search Icon -->
+      <a
+        routerLink="/search"
+        aria-label="Search"
+        class="flex sm:hidden h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] border border-white/10 text-[#a7b0c2] hover:text-white transition"
+      >
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+      </a>
+
+      <!-- Watchlist Button with Live Counter -->
+      <a
+        routerLink="/watchlist"
+        routerLinkActive="!border-[#e50914]/60 !bg-[#e50914]/15 !text-white"
+        aria-label="Watchlist"
+        class="relative flex h-9 items-center gap-1.5 rounded-full bg-white/[0.06] border border-white/10 px-3 text-sm font-medium text-[#a7b0c2] hover:bg-white/15 hover:text-white transition"
+      >
+        <svg class="h-4 w-4 text-[#e50914]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+        </svg>
+        <span class="hidden md:inline">Watchlist</span>
+        <span
+          *ngIf="watchlistCount > 0"
+          class="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#e50914] px-1 text-[10px] font-bold text-white"
+        >
+          {{ watchlistCount }}
+        </span>
+      </a>
+
+      <!-- User Profile / Region Menu -->
+      <div class="relative">
+        <button
+          type="button"
+          (click)="toggleProfileMenu()"
+          aria-label="User profile and preferences"
+          class="flex h-9 items-center gap-2 rounded-full bg-white/[0.06] border border-white/10 pl-1.5 pr-2.5 hover:bg-white/15 transition"
+        >
+          <span class="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#e50914] to-amber-500 text-xs font-bold text-white">
+            S
+          </span>
+          <span class="hidden xl:inline text-xs font-semibold text-[#a7b0c2]">{{ selectedRegion }}</span>
+          <svg class="h-3.5 w-3.5 text-[#a7b0c2]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+
+        <div
+          *ngIf="isProfileOpen"
+          class="absolute right-0 top-full mt-2.5 w-60 rounded-2xl bg-[#0e1018]/95 backdrop-blur-xl border border-white/15 p-2 shadow-2xl animate-fade-in"
+        >
+          <div class="px-3 py-2 border-b border-white/10">
+            <p class="text-xs font-semibold text-white">Discovery Profile</p>
+            <p class="text-[11px] text-[#6c768a]">MoviezHorizon OTT Experience</p>
+          </div>
+
+          <div class="py-1.5">
+            <a routerLink="/watchlist" (click)="closeAllMenus()" class="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-[#a7b0c2] hover:bg-white/[0.07] hover:text-white transition">
+              <span>My Watchlist</span>
+              <span class="text-xs font-semibold text-[#e50914]">{{ watchlistCount }}</span>
+            </a>
+            <a routerLink="/genres" (click)="closeAllMenus()" class="block rounded-lg px-3 py-2 text-sm text-[#a7b0c2] hover:bg-white/[0.07] hover:text-white transition">
+              Explore Genres
+            </a>
+            <a routerLink="/search" (click)="closeAllMenus()" class="block rounded-lg px-3 py-2 text-sm text-[#a7b0c2] hover:bg-white/[0.07] hover:text-white transition">
+              Advanced Search
+            </a>
+          </div>
+
+          <div class="border-t border-white/10 pt-2 px-3 pb-1">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6c768a] mb-1.5">
+              Streaming Region
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              <button
+                *ngFor="let r of regions"
+                type="button"
+                (click)="setRegion(r.code)"
+                class="rounded-md px-2 py-1 text-xs font-semibold transition"
+                [ngClass]="
+                  selectedRegion === r.code
+                    ? 'bg-[#e50914] text-white'
+                    : 'bg-white/[0.06] text-[#a7b0c2] hover:bg-white/15 hover:text-white'
+                "
+              >
+                {{ r.code }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Hamburger Toggle -->
+      <button
+        type="button"
+        (click)="toggleMobileMenu()"
+        aria-label="Toggle navigation menu"
+        class="flex lg:hidden h-9 w-9 items-center justify-center rounded-full bg-white/[0.06] border border-white/10 text-white hover:bg-white/15 transition"
+      >
+        <svg *ngIf="!isMobileMenuOpen" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+        <svg *ngIf="isMobileMenuOpen" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Responsive Mobile Navigation Drawer -->
+  <div
+    *ngIf="isMobileMenuOpen"
+    class="lg:hidden border-t border-white/10 bg-[#07080d]/95 backdrop-blur-xl px-4 py-4 space-y-2 max-h-[82vh] overflow-y-auto animate-fade-in"
+  >
+    <!-- Mobile Quick Search -->
+    <div class="relative mb-3">
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        (keydown.enter)="submitSearch()"
+        placeholder="Search movies, series..."
+        class="w-full rounded-xl bg-[#151824] border border-white/15 pl-4 pr-10 py-2.5 text-sm text-white placeholder-[#6c768a] focus:outline-none focus:border-[#e50914]"
+      />
+      <button
+        type="button"
+        (click)="submitSearch()"
+        aria-label="Search"
+        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#a7b0c2] hover:text-white"
+      >
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+      </button>
+    </div>
+
+    <a routerLink="/" (click)="closeAllMenus()" class="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white hover:bg-white/[0.06]">Home</a>
+    <a routerLink="/trending" (click)="closeAllMenus()" class="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#a7b0c2] hover:bg-white/[0.06] hover:text-white">Trending</a>
+
+    <!-- Mobile Movies Accordion -->
+    <div>
+      <button
+        type="button"
+        (click)="toggleMobileSubmenu('movies')"
+        class="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#a7b0c2] hover:bg-white/[0.06] hover:text-white"
+      >
+        <span>Movies</span>
+        <svg class="h-4 w-4 transition-transform" [ngClass]="mobileSubmenu === 'movies' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </button>
+      <div *ngIf="mobileSubmenu === 'movies'" class="pl-4 space-y-1 mt-1">
+        <a routerLink="/movie/popular" (click)="closeAllMenus()" class="block rounded-lg px-3 py-2 text-sm text-[#a7b0c2] hover:text-white">Popular</a>
+        <a routerLink="/movie/now_playing" (click)="closeAllMenus()" class="block rounded-lg px-3 py-2 text-sm text-[#a7b0c2] hover:text-white">Now Playing</a>
+        <a routerLink="/movie/upcoming" (click)="closeAllMenus()" class="block rounded-lg px-3 py-2 text-sm text-[#a7b0c2] hover:text-white">Upcoming</a>
+        <a routerLink="/movie/top_rated" (click)="closeAllMenus()" class="block rounded-lg px-3 py-2 text-sm text-[#a7b0c2] hover:text-white">Top Rated</a>
+      </div>
+    </div>
+
+    <!-- Mobile TV Shows Accordion -->
+    <div>
+      <button
+        type="button"
+        (click)="toggleMobileSubmenu('tv')"
+        class="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#a7b0c2] hover:bg-white/[0.06] hover:text-white"
+      >
+        <span>TV Shows</span>
+        <svg class="h-4 w-4 transition-transform" [ngClass]="mobileSubmenu === 'tv' ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </button>
+      <div *ngIf="mobileSubmenu === 'tv'" class="pl-4 space-y-1 mt-1">
+        <a routerLink="/tv/popular" (click)="closeAllMenus()" class="block rounded-lg px-3 py-2 text-sm text-[#a7b0c2] hover:text-white">Popular Series</a>
+        <a routerLink="/tv/airing_today" (click)="closeAllMenus()" class="block rounded-lg px-3 py-2 text-sm text-[#a7b0c2] hover:text-white">Airing Today</a>
+        <a routerLink="/tv/on_the_air" (click)="closeAllMenus()" class="block rounded-lg px-3 py-2 text-sm text-[#a7b0c2] hover:text-white">On The Air</a>
+        <a routerLink="/tv/top_rated" (click)="closeAllMenus()" class="block rounded-lg px-3 py-2 text-sm text-[#a7b0c2] hover:text-white">Top Rated Series</a>
+      </div>
+    </div>
+
+    <a routerLink="/genres" (click)="closeAllMenus()" class="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#a7b0c2] hover:bg-white/[0.06] hover:text-white">Genres</a>
+    <a routerLink="/watchlist" (click)="closeAllMenus()" class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#a7b0c2] hover:bg-white/[0.06] hover:text-white">
+      <span>My Watchlist</span>
+      <span class="rounded-full bg-[#e50914] px-2 py-0.5 text-xs font-bold text-white">{{ watchlistCount }}</span>
+    </a>
+  </div>
+</header>

@@ -1,0 +1,135 @@
+<div
+  *ngIf="payload"
+  class="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-fade-in"
+  (click)="close()"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="title"
+>
+  <div
+    class="relative w-full max-w-4xl overflow-hidden rounded-2xl bg-[#0e1018] border border-white/15 shadow-2xl animate-fade-up max-h-[92vh] overflow-y-auto"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Close Button -->
+    <button
+      type="button"
+      (click)="close()"
+      aria-label="Close modal"
+      class="absolute top-3.5 right-3.5 z-30 flex h-9 w-9 items-center justify-center rounded-full bg-black/70 border border-white/20 text-white hover:bg-[#e50914] hover:border-[#e50914] transition"
+    >
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+
+    <!-- Backdrop or Embedded Trailer -->
+    <div class="relative aspect-video w-full bg-black overflow-hidden">
+      <ng-container *ngIf="showTrailer && trailerUrl; else backdropPreview">
+        <iframe
+          [src]="trailerUrl"
+          class="h-full w-full"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </ng-container>
+
+      <ng-template #backdropPreview>
+        <img
+          *ngIf="details?.backdrop_path || details?.poster_path"
+          [src]="'https://image.tmdb.org/t/p/w1280' + (details.backdrop_path || details.poster_path)"
+          [alt]="title"
+          class="h-full w-full object-cover"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0e1018] via-[#0e1018]/45 to-black/20"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#0e1018]/90 via-transparent to-transparent"></div>
+
+        <!-- Title Overlay on Backdrop -->
+        <div class="absolute bottom-4 left-5 right-5 sm:bottom-6 sm:left-8 sm:right-8">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-white/90 mb-2">
+            <span
+              *ngIf="details?.vote_average"
+              class="inline-flex items-center gap-1 rounded-full bg-black/65 border border-white/15 px-2.5 py-0.5 text-[#f5c518]"
+            >
+              ★ {{ details.vote_average | number:'1.1-1' }}
+            </span>
+            <span *ngIf="releaseYear" class="rounded-full bg-white/10 px-2.5 py-0.5">{{ releaseYear }}</span>
+            <span *ngIf="runtimeLabel" class="rounded-full bg-white/10 px-2.5 py-0.5">{{ runtimeLabel }}</span>
+            <span
+              class="rounded-full px-2.5 py-0.5 uppercase tracking-wider text-[10px]"
+              [ngClass]="payload.mediaType === 'tv' ? 'bg-cyan-500/25 text-cyan-200' : 'bg-[#e50914]/25 text-red-200'"
+            >
+              {{ payload.mediaType === 'tv' ? 'TV Series' : 'Movie' }}
+            </span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+            {{ title }}
+          </h2>
+          <p *ngIf="details?.tagline" class="mt-1 text-xs sm:text-sm italic text-[#a7b0c2]">
+            “{{ details.tagline }}”
+          </p>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- Body -->
+    <div class="p-5 sm:p-7 space-y-5">
+      <!-- Action Row -->
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          *ngIf="hasTrailer"
+          type="button"
+          (click)="toggleTrailer()"
+          class="btn-cinema-primary px-5 py-2.5 text-sm"
+        >
+          <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
+          </svg>
+          <span>{{ showTrailer ? 'Hide Trailer' : 'Watch Trailer' }}</span>
+        </button>
+        <span *ngIf="!hasTrailer && loadingTrailer" class="text-xs text-[#6c768a]">Checking trailers...</span>
+
+        <button
+          type="button"
+          (click)="openDetails()"
+          class="btn-cinema-secondary px-5 py-2.5 text-sm"
+        >
+          <span>View Full Details</span>
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          (click)="toggleWatchlist()"
+          class="btn-cinema-secondary px-4 py-2.5 text-sm"
+          [ngClass]="isSaved ? '!border-[#e50914] !bg-[#e50914]/20 !text-white' : ''"
+        >
+          <svg *ngIf="!isSaved" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
+          <svg *ngIf="isSaved" class="h-4 w-4 text-[#e50914]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+          </svg>
+          <span>{{ isSaved ? 'In Watchlist' : 'Add to Watchlist' }}</span>
+        </button>
+      </div>
+
+      <!-- Genres -->
+      <div *ngIf="details?.genres?.length" class="flex flex-wrap gap-2">
+        <span
+          *ngFor="let g of details.genres"
+          class="rounded-full bg-white/[0.06] border border-white/10 px-3 py-1 text-xs font-medium text-[#a7b0c2]"
+        >
+          {{ g.name }}
+        </span>
+      </div>
+
+      <!-- Overview -->
+      <p class="text-sm sm:text-base leading-relaxed text-[#a7b0c2]">
+        {{ details?.overview || 'No synopsis is currently available for this title.' }}
+      </p>
+    </div>
+  </div>
+</div>

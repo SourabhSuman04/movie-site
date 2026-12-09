@@ -1,58 +1,113 @@
-<div class="bg-repeat bg-cover  " [style.backgroundImage]="'url(assets/ing/wave.png)'">
-<div class="container mx-auto px-4 py-6 "
->
-  <!-- Header -->
-  <div class="mb-6">
-      <div class="flex justify-between items-center">
-    <h2 class="text-2xl font-bold text-gray-800">Trending</h2>
+<app-nav *ngIf="!embedded"></app-nav>
 
-    <!-- Tabs -->
-    <div class="inline-flex rounded-md shadow-sm bg-transparent" role="group">
-      <button type="button"
-        (click)="logVALUE('day')" (click)="fetchMovie()" class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-gray-800 border border-gray-200 rounded-s-lg hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-2 focus:ring-blue-700 focus:text-blue-700 dark:focus:ring-blue-500 dark:focus:text-white">
-         
-          Today
-      </button>
-   
-      <button type="button"
-         (click)="logVALUE('week')" (click)="fetchMovie()" class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-e-lg text-gray-900 bg-gray-800 border-t border-b border-gray-200 hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-2 focus:ring-blue-700 focus:text-blue-700 dark:text-white dark:hover:text-blue-700  dark:focus:ring-blue-500 dark:focus:text-white">
-        This Week
-      </button>
-  </div>
+<section [ngClass]="embedded ? 'py-6 sm:py-8' : 'pt-24 sm:pt-28 pb-16 min-h-screen page-enter'">
+  <div class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+    <!-- Header -->
+    <div class="mb-5 sm:mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="h-6 w-1 rounded-full bg-[#e50914]"></span>
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl lg:text-3xl font-bold text-white tracking-tight">
+            Trending Now
+          </h2>
+          <p class="text-xs sm:text-sm text-[#a7b0c2] mt-0.5">
+            What audiences are watching {{ activeWindow === 'day' ? 'today' : 'this week' }}
+          </p>
+        </div>
       </div>
-</div>
 
-  <!-- Cards Section -->
-  <!-- <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3"> -->
+      <div class="flex items-center gap-3">
+        <!-- Segmented Time Window Toggle -->
+        <div class="inline-flex rounded-full bg-[#151824] border border-white/10 p-1" role="group">
+          <button
+            type="button"
+            (click)="logVALUE('day')"
+            class="rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition"
+            [ngClass]="
+              activeWindow === 'day'
+                ? 'bg-[#e50914] text-white shadow-md'
+                : 'text-[#a7b0c2] hover:text-white'
+            "
+          >
+            Today
+          </button>
+          <button
+            type="button"
+            (click)="logVALUE('week')"
+            class="rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition"
+            [ngClass]="
+              activeWindow === 'week'
+                ? 'bg-[#e50914] text-white shadow-md'
+                : 'text-[#a7b0c2] hover:text-white'
+            "
+          >
+            This Week
+          </button>
+        </div>
+
+        <a
+          *ngIf="embedded"
+          routerLink="/trending"
+          class="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/[0.06] border border-white/10 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[#a7b0c2] hover:bg-white/15 hover:text-white transition"
+        >
+          <span>View All</span>
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Embedded Horizontal Carousel Mode -->
+    <div *ngIf="embedded" class="no-scrollbar flex gap-3.5 sm:gap-4 md:gap-5 overflow-x-auto scroll-smooth pb-3 pt-1">
+      <ng-container *ngIf="!loading; else carouselSkeletons">
+        <div
+          *ngFor="let movie of movies"
+          class="w-[150px] sm:w-[178px] md:w-[196px] lg:w-[212px] shrink-0"
+        >
+          <app-movie-card [item]="movie" [genreMap]="genreMap"></app-movie-card>
+        </div>
+      </ng-container>
+      <ng-template #carouselSkeletons>
+        <div
+          *ngFor="let sk of skeletons"
+          class="w-[150px] sm:w-[178px] md:w-[196px] lg:w-[212px] shrink-0 rounded-xl bg-[#0e1018] border border-white/[0.06] overflow-hidden"
+        >
+          <div class="aspect-[2/3] w-full skeleton-shimmer"></div>
+          <div class="p-3 space-y-2">
+            <div class="h-3.5 w-4/5 rounded skeleton-shimmer"></div>
+            <div class="h-3 w-1/2 rounded skeleton-shimmer"></div>
+          </div>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- Standalone Grid Mode (/trending) -->
     <div
-    class="flex flex-row overflow-x-auto bg-cover bg-center "
-    
-  >
-      <!-- Card 1 -->
-      <div *ngFor="let movie of movies"
-        class="mr-8 transition ease-in-out delay-150 hover:-translate-y-1 hover:scale-110 bg-white shadow rounded-s-xl ">
-  
-        <div class="relative w-72 rounded-s-xl">
-          <a [href]="'/movies/' + movie.id">
-            <img [src]="'https://image.tmdb.org/t/p/w500/' + movie.poster_path" [alt]="movie.title" class="w-screen-sm h-screen-sm">
-          </a>
-          <!-- <div class="absolute top-2 right-2 bg-gray-800 text-white rounded-full p-2 cursor-pointer">
-              <span class="material-icons">more_horiz</span>
-            </div> -->
+      *ngIf="!embedded"
+      class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5"
+    >
+      <ng-container *ngIf="!loading; else gridSkeletons">
+        <app-movie-card
+          *ngFor="let movie of movies"
+          [item]="movie"
+          [genreMap]="genreMap"
+        ></app-movie-card>
+      </ng-container>
+      <ng-template #gridSkeletons>
+        <div
+          *ngFor="let sk of skeletons"
+          class="rounded-xl bg-[#0e1018] border border-white/[0.06] overflow-hidden"
+        >
+          <div class="aspect-[2/3] w-full skeleton-shimmer"></div>
+          <div class="p-3 space-y-2">
+            <div class="h-3.5 w-4/5 rounded skeleton-shimmer"></div>
+            <div class="h-3 w-1/2 rounded skeleton-shimmer"></div>
+          </div>
         </div>
-        <div class="p-4">
-          <!-- <div class="flex items-center space-x-2 mb-2">
-              <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-green-500 font-bold">
-                84%
-              </div>
-            </div> -->
-          <h3 class="text-lg font-semibold"><a href="'/movies/' + movie.id" class="hover:text-blue-600">{{ movie.title
-              }}</a></h3>
-          <p class="text-gray-600 text-sm">{{ movie.release_date }}</p>
-        </div>
-      </div>
-
-   
+      </ng-template>
+    </div>
   </div>
-</div>
-</div>
+</section>
+
+<app-footer *ngIf="!embedded"></app-footer>

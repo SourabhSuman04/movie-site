@@ -1,0 +1,127 @@
+<article
+  class="movie-card-shell group relative flex flex-col rounded-xl bg-[#0e1018] border border-white/[0.08] overflow-hidden cursor-pointer select-none"
+  (click)="navigateToDetails()"
+  tabindex="0"
+  (keydown.enter)="navigateToDetails()"
+  [attr.aria-label]="displayTitle"
+>
+  <!-- Poster Frame -->
+  <div class="relative aspect-[2/3] w-full overflow-hidden bg-[#151824]">
+    <img
+      *ngIf="item?.poster_path; else posterFallback"
+      [src]="'https://image.tmdb.org/t/p/w500' + item.poster_path"
+      [alt]="displayTitle"
+      loading="lazy"
+      class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
+    />
+    <ng-template #posterFallback>
+      <div class="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#191d2b] to-[#0b0d14] p-4 text-center">
+        <svg class="h-10 w-10 text-white/25 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
+        </svg>
+        <span class="text-xs font-medium text-white/50 line-clamp-2">{{ displayTitle }}</span>
+      </div>
+    </ng-template>
+
+    <!-- Subtle top vignette -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/70 to-transparent"></div>
+
+    <!-- Rating Badge (Always Visible) -->
+    <div
+      class="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold backdrop-blur-md"
+      [ngClass]="ratingColorClass"
+    >
+      <svg class="h-3 w-3 text-[#f5c518]" viewBox="0 0 20 20" fill="currentColor">
+        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+      </svg>
+      <span>{{ ratingFormatted }}</span>
+    </div>
+
+    <!-- Media Type / Remove / Saved Top Right Pill -->
+    <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+      <span
+        *ngIf="resolvedType === 'tv'"
+        class="rounded-full bg-cyan-500/20 border border-cyan-400/35 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cyan-200 backdrop-blur-md"
+      >
+        Series
+      </span>
+      <button
+        *ngIf="showRemoveButton"
+        type="button"
+        (click)="onToggleWatchlist($event)"
+        title="Remove from Watchlist"
+        class="flex h-7 w-7 items-center justify-center rounded-full bg-black/75 border border-white/15 text-white/80 hover:bg-[#e50914] hover:border-[#e50914] hover:text-white transition"
+      >
+        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Hover Cinematic Overlay -->
+    <div
+      class="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#07080d] via-[#07080d]/80 to-transparent p-3.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
+    >
+      <div class="transform translate-y-2 transition-transform duration-300 group-hover:translate-y-0 group-focus-within:translate-y-0">
+        <h4 class="font-display text-sm font-bold text-white leading-snug line-clamp-2">
+          {{ displayTitle }}
+        </h4>
+
+        <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#a7b0c2]">
+          <span *ngIf="releaseYear" class="font-semibold text-white/90">{{ releaseYear }}</span>
+          <span *ngIf="releaseYear && genreLabels.length" class="text-white/30">•</span>
+          <span *ngFor="let genre of genreLabels; let last = last" class="text-[#a7b0c2]">
+            {{ genre }}<span *ngIf="!last">,</span>
+          </span>
+        </div>
+
+        <div class="mt-3 flex items-center gap-2">
+          <button
+            type="button"
+            (click)="onQuickView($event)"
+            class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-white text-[#07080d] px-3 py-1.5 text-xs font-bold hover:bg-white/90 transition"
+          >
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+            </svg>
+            Quick View
+          </button>
+
+          <button
+            type="button"
+            (click)="onToggleWatchlist($event)"
+            [attr.aria-label]="isSaved ? 'Remove from Watchlist' : 'Add to Watchlist'"
+            [title]="isSaved ? 'In Watchlist' : 'Add to Watchlist'"
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition"
+            [ngClass]="
+              isSaved
+                ? 'bg-[#e50914] border-[#e50914] text-white'
+                : 'bg-white/10 border-white/25 text-white hover:bg-white/20'
+            "
+          >
+            <svg *ngIf="!isSaved" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            <svg *ngIf="isSaved" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Default Card Footer -->
+  <div class="flex flex-1 flex-col justify-between p-3">
+    <h3 class="font-display text-sm font-semibold text-[#f5f7fa] line-clamp-1 group-hover:text-white transition-colors">
+      {{ displayTitle }}
+    </h3>
+    <div class="mt-1 flex items-center justify-between text-xs text-[#6c768a]">
+      <span>{{ releaseYear || 'TBA' }}</span>
+      <span *ngIf="genreLabels.length" class="truncate max-w-[65%] text-right text-[#a7b0c2]">
+        {{ genreLabels[0] }}
+      </span>
+    </div>
+  </div>
+</article>

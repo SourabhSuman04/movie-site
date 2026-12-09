@@ -1,7 +1,123 @@
-<app-nav />
-<app-header></app-header>
-<app-trending></app-trending>
-<app-traler></app-traler>
-<app-popular></app-popular>
+<app-nav></app-nav>
 
-<app-footer />
+<div class="page-enter">
+  <!-- Full-Width Cinematic Hero Carousel -->
+  <app-header></app-header>
+
+  <!-- Helpful Connection Banner if Browser Cannot Reach TMDB -->
+  <div *ngIf="connectionError && !latestReleases.length" class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 pt-6">
+    <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#151824] border border-[#e50914]/35 p-4 sm:p-5">
+      <div>
+        <h3 class="font-display text-sm sm:text-base font-bold text-white">Unable to reach TMDB movie servers</h3>
+        <p class="text-xs sm:text-sm text-[#a7b0c2] mt-0.5">
+          Check your internet connection, DNS settings (e.g. 1.1.1.1 / Cloudflare DoH), or VPN if api.themoviedb.org is blocked on your network.
+        </p>
+      </div>
+      <button type="button" (click)="retryLoad()" class="btn-cinema-primary px-5 py-2 text-xs sm:text-sm">
+        Retry
+      </button>
+    </div>
+  </div>
+
+  <!-- Curated OTT Collections -->
+  <div class="relative z-10 -mt-4 sm:-mt-6 pb-8">
+    <!-- 1. Trending Now -->
+    <app-trending [embedded]="true" [genreMap]="genreMap"></app-trending>
+
+    <!-- 2. Popular Movies (with Movies / On TV / Top Rated / Upcoming switch) -->
+    <app-popular [embedded]="true" [genreMap]="genreMap"></app-popular>
+
+    <!-- Interactive Latest Trailers Spotlight -->
+    <app-traler></app-traler>
+
+    <!-- 3. Latest Releases -->
+    <app-movie-carousel
+      title="Latest Releases"
+      subtitle="Now playing in cinemas worldwide"
+      [movies]="latestReleases"
+      [loading]="loadingStates.latest"
+      [viewAllLink]="['/movie', 'now_playing']"
+      mediaType="movie"
+      [genreMap]="genreMap"
+    ></app-movie-carousel>
+
+    <!-- 4. Top Rated Movies -->
+    <app-movie-carousel
+      title="Top Rated Movies"
+      subtitle="Critically acclaimed cinema of all time"
+      [movies]="topRatedMovies"
+      [loading]="loadingStates.topRated"
+      [viewAllLink]="['/movie', 'top_rated']"
+      mediaType="movie"
+      [genreMap]="genreMap"
+    ></app-movie-carousel>
+
+    <!-- 5. Upcoming Movies -->
+    <app-movie-carousel
+      title="Upcoming Movies"
+      subtitle="Coming soon to theaters"
+      [movies]="upcomingMovies"
+      [loading]="loadingStates.upcoming"
+      [viewAllLink]="['/movie', 'upcoming']"
+      mediaType="movie"
+      [genreMap]="genreMap"
+    ></app-movie-carousel>
+
+    <!-- 6. Popular Web Series -->
+    <app-movie-carousel
+      title="Popular Web Series"
+      subtitle="Binge-worthy television & original series"
+      [movies]="popularSeries"
+      [loading]="loadingStates.series"
+      [viewAllLink]="['/tv', 'popular']"
+      mediaType="tv"
+      [genreMap]="genreMap"
+    ></app-movie-carousel>
+
+    <!-- 7. Action & Adventure -->
+    <app-movie-carousel
+      title="Action & Adventure"
+      subtitle="High-octane blockbusters and adrenaline quests"
+      [movies]="actionMovies"
+      [loading]="loadingStates.action"
+      [viewAllLink]="['/genres', 28]"
+      mediaType="movie"
+      [genreMap]="genreMap"
+    ></app-movie-carousel>
+
+    <!-- 8. Science Fiction -->
+    <app-movie-carousel
+      title="Science Fiction"
+      subtitle="Mind-bending futures and cosmic epics"
+      [movies]="sciFiMovies"
+      [loading]="loadingStates.sciFi"
+      [viewAllLink]="['/genres', 878]"
+      mediaType="movie"
+      [genreMap]="genreMap"
+    ></app-movie-carousel>
+
+    <!-- 9. Horror & Thriller -->
+    <app-movie-carousel
+      title="Horror & Thriller"
+      subtitle="Edge-of-your-seat suspense and dark mysteries"
+      [movies]="horrorThrillerMovies"
+      [loading]="loadingStates.horror"
+      [viewAllLink]="['/genres', 27]"
+      mediaType="movie"
+      [genreMap]="genreMap"
+    ></app-movie-carousel>
+
+    <!-- 10. Recommended Movies -->
+    <app-movie-carousel
+      title="Recommended For You"
+      subtitle="Curated picks based on what's trending right now"
+      [movies]="recommendedMovies"
+      [loading]="loadingStates.recommended"
+      [viewAllLink]="['/movie', 'popular']"
+      mediaType="movie"
+      [genreMap]="genreMap"
+    ></app-movie-carousel>
+  </div>
+</div>
+
+<app-footer></app-footer>

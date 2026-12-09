@@ -1,0 +1,124 @@
+<app-nav></app-nav>
+
+<div class="min-h-screen bg-[#07080d] page-enter">
+  <!-- Cinematic Genre Category Banner -->
+  <section class="relative pt-28 pb-12 sm:pt-32 sm:pb-16 overflow-hidden border-b border-white/[0.08]">
+    <div
+      *ngIf="bannerBackdrop"
+      class="absolute inset-0 bg-cover bg-center opacity-35 scale-105 transition-all duration-700"
+      [style.backgroundImage]="'url(' + bannerBackdrop + ')'"
+    ></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-[#07080d] via-[#07080d]/85 to-[#07080d]/55"></div>
+
+    <div class="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="inline-block rounded-full bg-[#e50914]/15 border border-[#e50914]/35 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#e50914] mb-3">
+            Genre Collection
+          </span>
+          <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+            {{ selectedGenreName }}
+          </h1>
+          <p class="text-sm sm:text-base text-[#a7b0c2] mt-2">
+            Curated cinematic discovery filtered by genre, acclaim, and popularity.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="genre-sort" class="text-xs font-semibold text-[#a7b0c2]">Sort by:</label>
+          <select
+            id="genre-sort"
+            [(ngModel)]="sortBy"
+            (ngModelChange)="onSortChange()"
+            class="rounded-xl bg-[#151824] border border-white/15 px-4 py-2 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:border-[#e50914]"
+          >
+            <option value="popularity.desc">Most Popular</option>
+            <option value="vote_average.desc">Top Rated</option>
+            <option value="primary_release_date.desc">Latest Releases</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Genre Pills -->
+      <div class="flex flex-wrap gap-2 pt-2">
+        <button
+          type="button"
+          (click)="selectGenre(null)"
+          class="rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold border transition"
+          [ngClass]="
+            selectedGenreId === null
+              ? 'bg-[#e50914] border-[#e50914] text-white shadow-md'
+              : 'bg-white/[0.06] border-white/10 text-[#a7b0c2] hover:bg-white/15 hover:text-white'
+          "
+        >
+          All Genres
+        </button>
+
+        <button
+          *ngFor="let g of genres"
+          type="button"
+          (click)="selectGenre(g.id)"
+          class="rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold border transition"
+          [ngClass]="
+            selectedGenreId === g.id
+              ? 'bg-[#e50914] border-[#e50914] text-white shadow-md'
+              : 'bg-white/[0.06] border-white/10 text-[#a7b0c2] hover:bg-white/15 hover:text-white'
+          "
+        >
+          {{ g.name }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Responsive Movie Grid -->
+  <section class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-10">
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5">
+      <ng-container *ngIf="!loading; else genreSkeletons">
+        <app-movie-card
+          *ngFor="let movie of movies"
+          [item]="movie"
+          mediaType="movie"
+          [genreMap]="genreMap"
+        ></app-movie-card>
+      </ng-container>
+      <ng-template #genreSkeletons>
+        <div
+          *ngFor="let sk of skeletons"
+          class="rounded-xl bg-[#0e1018] border border-white/[0.06] overflow-hidden"
+        >
+          <div class="aspect-[2/3] w-full skeleton-shimmer"></div>
+          <div class="p-3 space-y-2">
+            <div class="h-3.5 w-4/5 rounded skeleton-shimmer"></div>
+            <div class="h-3 w-1/2 rounded skeleton-shimmer"></div>
+          </div>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- Pagination -->
+    <div *ngIf="!loading && movies.length > 0" class="flex items-center justify-center gap-3 pt-10">
+      <button
+        type="button"
+        (click)="prevPage()"
+        [disabled]="page <= 1"
+        class="btn-cinema-secondary px-5 py-2.5 text-sm disabled:opacity-40 disabled:pointer-events-none"
+      >
+        ← Previous
+      </button>
+      <span class="rounded-full bg-white/[0.06] border border-white/10 px-4 py-2 text-xs font-semibold text-[#a7b0c2]">
+        Page {{ page }} / {{ totalPages }}
+      </span>
+      <button
+        type="button"
+        (click)="nextPage()"
+        [disabled]="page >= totalPages"
+        class="btn-cinema-secondary px-5 py-2.5 text-sm disabled:opacity-40 disabled:pointer-events-none"
+      >
+        Next →
+      </button>
+    </div>
+  </section>
+</div>
+
+<app-footer></app-footer>

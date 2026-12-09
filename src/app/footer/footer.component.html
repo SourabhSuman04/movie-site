@@ -1,63 +1,54 @@
-<footer class="bg-gray-800 text-white py-8">
-    <div class="container mx-auto px-4">
-      <nav class="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-5 gap-8">
-        <!-- Logo and User Greeting -->
-        <div class=" items-center ml-auto mr-auto block">
-          <img src="assets/logo.png" alt="The Movie Database (TMDB)" class="w-full">
-          <!-- <a class="block bg-blue-600 text-white rounded-md px-4 py-2 text-center font-medium hover:bg-blue-700" href="/u/sourabhsuman">
-            Hi sourabhsuman!
-          </a> -->
-        </div>
-  
-        <!-- Basics Section -->
-        <!-- <div>
-          <h3 class="text-lg font-semibold mb-4">The Basics</h3>
-          <ul class="space-y-2">
-            <li><a href="/about" class="hover:text-gray-400">About TMDB</a></li>
-            <li><a href="/about/staying-in-touch" class="hover:text-gray-400">Contact Us</a></li>
-            <li><a href="/talk" class="hover:text-gray-400">Support Forums</a></li>
-            <li><a href="/login?to=read_me&amp;redirect_uri=/docs" target="_blank" class="hover:text-gray-400">API</a></li>
-            <li><a href="https://status.themoviedb.org/" target="_blank" rel="noopener" class="hover:text-gray-400">System Status</a></li>
-          </ul>
-        </div> -->
-  
-        <!-- Get Involved Section -->
-        <!-- <div>
-          <h3 class="text-lg font-semibold mb-4">Get Involved</h3>
-          <ul class="space-y-2">
-            <li><a href="/bible" class="hover:text-gray-400">Contribution Bible</a></li>
-            <li><a href="/movie/new" class="hover:text-gray-400">Add New Movie</a></li>
-            <li><a href="/tv/new" class="hover:text-gray-400">Add New TV Show</a></li>
-          </ul>
-        </div> -->
-  
-        <!-- Community Section -->
-        <!-- <div>
-          <h3 class="text-lg font-semibold mb-4">Community</h3>
-          <ul class="space-y-2">
-            <li><a href="/documentation/community/guidelines" class="hover:text-gray-400">Guidelines</a></li>
-            <li><a href="/discuss" class="hover:text-gray-400">Discussions</a></li>
-            <li><a href="/leaderboard" class="hover:text-gray-400">Leaderboard</a></li>
-          </ul>
-        </div> -->
-  
-        <!-- Legal Section -->
-        <!-- <div>
-          <h3 class="text-lg font-semibold mb-4">Legal</h3>
-          <ul class="space-y-2">
-            <li><a href="/terms-of-use" class="hover:text-gray-400">Terms of Use</a></li>
-            <li><a href="/api-terms-of-use" class="hover:text-gray-400">API Terms of Use</a></li>
-            <li><a href="/privacy-policy" class="hover:text-gray-400">Privacy Policy</a></li>
-            <li><a href="/dmca-policy" class="hover:text-gray-400">DMCA Policy</a></li>
-          </ul>
-        </div> -->
-      </nav>
-  
-      <!-- Footer Build Info -->
-      <section class="mt-8 text-center text-sm text-gray-400">
-      Created by Sourabh Suman  {{date.getFullYear
-      ()}}
-      </section>
+<footer class="mt-16 border-t border-white/[0.08] bg-[#06070b] text-[#a7b0c2]">
+  <div class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 py-12">
+    <div class="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
+      <!-- Brand Column -->
+      <div class="space-y-4">
+        <a routerLink="/" class="inline-flex items-center gap-2.5">
+          <img src="assets/logo.png" alt="MoviezHorizon" class="h-10 w-auto object-contain" />
+          <span class="font-display text-xl font-extrabold text-white">
+            Moviez<span class="text-[#e50914]">Horizon</span>
+          </span>
+        </a>
+        <p class="text-sm leading-relaxed text-[#6c768a]">
+          Your curated gateway to cinema, trending web series, official trailers, and verified legal streaming platforms.
+        </p>
+      </div>
+
+      <!-- Explore Movies -->
+      <div>
+        <h3 class="font-display text-sm font-bold uppercase tracking-wider text-white mb-4">Movies</h3>
+        <ul class="space-y-2.5 text-sm">
+          <li><a routerLink="/movie/popular" class="hover:text-white transition">Popular Movies</a></li>
+          <li><a routerLink="/movie/now_playing" class="hover:text-white transition">Now Playing</a></li>
+          <li><a routerLink="/movie/top_rated" class="hover:text-white transition">Top Rated</a></li>
+          <li><a routerLink="/movie/upcoming" class="hover:text-white transition">Upcoming Releases</a></li>
+        </ul>
+      </div>
+
+      <!-- TV & Discovery -->
+      <div>
+        <h3 class="font-display text-sm font-bold uppercase tracking-wider text-white mb-4">Discover</h3>
+        <ul class="space-y-2.5 text-sm">
+          <li><a routerLink="/tv/popular" class="hover:text-white transition">Popular TV Series</a></li>
+          <li><a routerLink="/tv/top_rated" class="hover:text-white transition">Top Rated Series</a></li>
+          <li><a routerLink="/trending" class="hover:text-white transition">Trending Now</a></li>
+          <li><a routerLink="/genres" class="hover:text-white transition">Browse by Genre</a></li>
+        </ul>
+      </div>
+
+      <!-- Personal & Search -->
+      <div>
+        <h3 class="font-display text-sm font-bold uppercase tracking-wider text-white mb-4">Personal</h3>
+        <ul class="space-y-2.5 text-sm">
+          <li><a routerLink="/watchlist" class="hover:text-white transition">My Watchlist</a></li>
+          <li><a routerLink="/search" class="hover:text-white transition">Advanced Search</a></li>
+        </ul>
+      </div>
     </div>
-  </footer>
-  
+
+    <div class="mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/[0.06] pt-6 text-xs text-[#6c768a]">
+      <p>© {{ date.getFullYear() }} MoviezHorizon — Created by Sourabh Suman. All rights reserved.</p>
+      <p>Movie metadata, trailers &amp; streaming availability powered by TMDB.</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,95 @@
+<section class="relative py-6 sm:py-8">
+  <div class="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+    <!-- Section Header -->
+    <div class="mb-4 sm:mb-5 flex items-end justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="h-6 w-1 rounded-full bg-[#e50914] shrink-0"></span>
+        <div class="min-w-0">
+          <h2 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-white truncate">
+            {{ title }}
+          </h2>
+          <p *ngIf="subtitle" class="text-xs sm:text-sm text-[#a7b0c2] truncate mt-0.5">
+            {{ subtitle }}
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Carousel Nav Arrows (Desktop) -->
+        <div class="hidden md:flex items-center gap-1.5">
+          <button
+            type="button"
+            (click)="scroll('left')"
+            aria-label="Scroll left"
+            class="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.06] border border-white/10 text-white/80 hover:bg-white/15 hover:text-white transition"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <button
+            type="button"
+            (click)="scroll('right')"
+            aria-label="Scroll right"
+            class="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.06] border border-white/10 text-white/80 hover:bg-white/15 hover:text-white transition"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+
+        <a
+          *ngIf="viewAllLink"
+          [routerLink]="viewAllLink"
+          [queryParams]="viewAllQueryParams"
+          class="inline-flex items-center gap-1 rounded-full bg-white/[0.06] border border-white/10 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[#a7b0c2] hover:bg-white/15 hover:text-white transition"
+        >
+          <span>View All</span>
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Horizontal Carousel Track -->
+    <div
+      #scrollTrack
+      class="no-scrollbar flex gap-3.5 sm:gap-4 md:gap-5 overflow-x-auto scroll-smooth pb-3 pt-1"
+    >
+      <ng-container *ngIf="!loading && movies.length > 0; else skeletonOrEmpty">
+        <div
+          *ngFor="let item of movies"
+          class="w-[150px] sm:w-[178px] md:w-[196px] lg:w-[212px] shrink-0"
+        >
+          <app-movie-card
+            [item]="item"
+            [mediaType]="mediaType"
+            [genreMap]="genreMap"
+          ></app-movie-card>
+        </div>
+      </ng-container>
+
+      <ng-template #skeletonOrEmpty>
+        <ng-container *ngIf="loading; else emptyState">
+          <div
+            *ngFor="let sk of skeletonPlaceholders"
+            class="w-[150px] sm:w-[178px] md:w-[196px] lg:w-[212px] shrink-0 rounded-xl bg-[#0e1018] border border-white/[0.06] overflow-hidden"
+          >
+            <div class="aspect-[2/3] w-full skeleton-shimmer"></div>
+            <div class="p-3 space-y-2">
+              <div class="h-3.5 w-4/5 rounded skeleton-shimmer"></div>
+              <div class="h-3 w-1/2 rounded skeleton-shimmer"></div>
+            </div>
+          </div>
+        </ng-container>
+        <ng-template #emptyState>
+          <div class="w-full py-10 text-center text-sm text-[#6c768a]">
+            No titles available in this collection right now.
+          </div>
+        </ng-template>
+      </ng-template>
+    </div>
+  </div>
+</section>
